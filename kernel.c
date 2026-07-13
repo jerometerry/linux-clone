@@ -28,6 +28,9 @@ static inline uint16_t vga_entry(unsigned char uc, enum vga_color fg, enum vga_c
 
 void kernel_main(uint32_t magic, uint32_t addr)
 {
+	(void)magic;
+	(void)addr;
+
 	uint16_t* terminal_buffer = (uint16_t*) 0xB8000;
 
 	const size_t VGA_WIDTH = 80;

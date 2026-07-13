@@ -44,3 +44,48 @@ linker.ld
 i686-elf-as boot.s -o boot.o
 i686-elf-gcc -c kernel.c -o kernel.o -std=gnu99 -ffreestanding -O2 -Wall -Wextra
 ```
+
+## Linking
+
+```bash
+i686-elf-gcc -T linker.ld -o myos.bin -ffreestanding -O2 -nostdlib boot.o kernel.o -lgcc
+```
+
+## Running
+
+```bash
+qemu-system-i386 -kernel myos.bin
+```
+
+## Adding Makefile
+
+With those commands working, now I want to convert them into Makefile
+
+```Makefile
+CC = i686-elf-gcc
+AS = i686-elf-as
+
+CFLAGS = -std=gnu99 -ffreestanding -O2 -Wall -Wextra
+LDFLAGS = -T linker.ld -ffreestanding -O2 -nostdlib
+
+TARGET = myos.bin
+OBJS = boot.o kernel.o
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CC) $(LDFLAGS) -o $@ $^ -lgcc
+
+boot.o: boot.s
+	$(AS) $< -o $@
+
+kernel.o: kernel.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+clean:
+	rm -f *.o $(TARGET)
+
+run: $(TARGET)
+	qemu-system-i386 -kernel $(TARGET)
+
+```
